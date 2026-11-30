@@ -186,7 +186,7 @@
 
             // Try to find as project
             flattenedProjects.forEach(project => {
-                if (project.id.primaryKey === recordId) {
+                if (project.task.id.primaryKey === recordId) {
                     taskpaperOutput = projectToTaskPaper(project, hideCompleted);
                     found = true;
                 }

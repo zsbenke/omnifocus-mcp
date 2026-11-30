@@ -63,7 +63,7 @@
         // Collect all project IDs in these folders
         function collectProjectIds(folder) {
           folder.projects.forEach(project => {
-            projectIds.add(project.id.primaryKey);
+            projectIds.add(project.task.id.primaryKey);
           });
           folder.folders.forEach(subfolder => collectProjectIds(subfolder));
         }
@@ -87,7 +87,7 @@
           return false;
         }
         if (folderIdParam) {
-          return projectIds.has(project.id.primaryKey);
+          return projectIds.has(project.task.id.primaryKey);
         }
         return true;
       });
@@ -110,7 +110,7 @@
       const projectsMap = new Map();
       activeProjects.forEach(project => {
         try {
-          const projectId = project.id.primaryKey;
+          const projectId = project.task.id.primaryKey;
           const projectData = {
             id: projectId,
             name: project.name,
@@ -189,7 +189,7 @@
           return false;
         }
         if (folderIdParam && task.containingProject) {
-          return projectIds.has(task.containingProject.id.primaryKey);
+          return projectIds.has(task.containingProject.task.id.primaryKey);
         }
         return !folderIdParam; // If no folder specified, include all active tasks
       });
@@ -207,7 +207,7 @@
           try {
             // Get task data with minimal processing
             const taskTags = task.tags.map(tag => tag.id.primaryKey);
-            const projectID = task.containingProject ? task.containingProject.id.primaryKey : null;
+            const projectID = task.containingProject ? task.containingProject.task.id.primaryKey : null;
             
             const taskData = {
               id: task.id.primaryKey,

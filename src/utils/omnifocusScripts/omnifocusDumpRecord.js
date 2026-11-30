@@ -52,7 +52,7 @@
           recordType = 'folder';
         } else {
           // Try to find as project
-          targetRecord = flattenedProjects.find(project => project.task.id.primaryKey === recordIdParam || project.id.primaryKey === recordIdParam);
+          targetRecord = flattenedProjects.find(project => project.task.id.primaryKey === recordIdParam);
           if (targetRecord) {
             recordType = 'project';
           } else {
