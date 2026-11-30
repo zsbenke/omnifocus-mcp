@@ -52,7 +52,7 @@
           recordType = 'folder';
         } else {
           // Try to find as project
-          targetRecord = flattenedProjects.find(project => project.id.primaryKey === recordIdParam);
+          targetRecord = flattenedProjects.find(project => project.task.id.primaryKey === recordIdParam || project.id.primaryKey === recordIdParam);
           if (targetRecord) {
             recordType = 'project';
           } else {
@@ -83,14 +83,14 @@
           // Collect all project IDs in these folders
           function collectProjectIds(folder) {
             folder.projects.forEach(project => {
-              projectIds.add(project.id.primaryKey);
+              projectIds.add(project.task.id.primaryKey);
             });
             folder.folders.forEach(subfolder => collectProjectIds(subfolder));
           }
           collectProjectIds(targetRecord);
         } else if (recordType === 'project') {
           // For a project, include the project and its parent folder
-          projectIds.add(targetRecord.id.primaryKey);
+          projectIds.add(targetRecord.task.id.primaryKey);
           if (targetRecord.parentFolder) {
             folderIds.add(targetRecord.parentFolder.id.primaryKey);
           }
@@ -104,7 +104,7 @@
 
           // Also include the containing project if any
           if (targetRecord.containingProject) {
-            projectIds.add(targetRecord.containingProject.id.primaryKey);
+            projectIds.add(targetRecord.containingProject.task.id.primaryKey);
             // And the project's folder
             if (targetRecord.containingProject.parentFolder) {
               folderIds.add(targetRecord.containingProject.parentFolder.id.primaryKey);
@@ -131,13 +131,7 @@
           return false;
         }
         if (recordIdParam) {
-          if (recordType === 'folder') {
-            return projectIds.has(project.id.primaryKey);
-          } else if (recordType === 'project') {
-            return project.id.primaryKey === recordIdParam;
-          } else if (recordType === 'task') {
-            return projectIds.has(project.id.primaryKey);
-          }
+          return projectIds.has(project.task.id.primaryKey);
         }
         return true;
       });
@@ -160,7 +154,7 @@
       const projectsMap = new Map();
       activeProjects.forEach(project => {
         try {
-          const projectId = project.id.primaryKey;
+          const projectId = project.task.id.primaryKey;
           const projectData = {
             id: projectId,
             name: project.name,
@@ -242,10 +236,8 @@
           return false;
         }
         if (recordIdParam) {
-          if (recordType === 'folder' && task.containingProject) {
-            return projectIds.has(task.containingProject.id.primaryKey);
-          } else if (recordType === 'project' && task.containingProject) {
-            return task.containingProject.id.primaryKey === recordIdParam;
+          if ((recordType === 'folder' || recordType === 'project') && task.containingProject) {
+            return projectIds.has(task.containingProject.task.id.primaryKey);
           } else if (recordType === 'task') {
             return taskIds.has(task.id.primaryKey);
           }
@@ -266,7 +258,7 @@
           try {
             // Get task data with minimal processing
             const taskTags = task.tags.map(tag => tag.id.primaryKey);
-            const projectID = task.containingProject ? task.containingProject.id.primaryKey : null;
+            const projectID = task.containingProject ? task.containingProject.task.id.primaryKey : null;
 
             const taskData = {
               id: task.id.primaryKey,

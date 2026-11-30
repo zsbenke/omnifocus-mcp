@@ -85,6 +85,19 @@ integration('OmniFocus MCP dump tools (live integration)', () => {
     });
   });
 
+  it.each([
+    ['user-facing project ID', 'fPK9EotfxUg'],
+    ['internal project ID', 'peurRheu6hc']
+  ])('dump_database MCP tool - project dump by %s lists its tasks', async (_label, recordId) => {
+    const result = await dumpDatabaseHandler({ recordId, hideCompleted: true }, mockExtra);
+
+    const text = result.content[0].text;
+    expect(text).toContain('P: Karácsony 2026 [fPK9EotfxUg]');
+    expect(text).not.toContain('peurRheu6hc');
+    expect(text).toContain('Barkóczi Ramóna → hegyesi út időpontja és a biztos szabadnapok [faXJ1jC2bZj]');
+    expect(text).toContain('Brown Tall Shiny Boots | Nordic | D.Franklin [e-06ToJRR65]');
+  });
+
   it('dump_inbox MCP tool', async () => {
     console.log('\n=== Testing dump_inbox MCP tool ===');
     
