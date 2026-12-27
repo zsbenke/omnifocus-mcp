@@ -247,11 +247,11 @@
             }
 
             // Export library (top-level folders and projects)
-            library.folders.forEach(folder => {
+            folders.forEach(folder => {
                 taskpaperOutput += folderToTaskPaper(folder, hideCompleted, 2);
             });
 
-            library.projects.forEach(project => {
+            projects.forEach(project => {
                 if (hideCompleted && (project.status === Project.Status.Done || project.status === Project.Status.Dropped)) {
                     return;
                 }
